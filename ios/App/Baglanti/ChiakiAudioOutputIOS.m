@@ -21,6 +21,7 @@ typedef struct PyluxChiakiAudioOutput {
     AudioQueueBufferRef bufs[NUM_AQ_BUFS];
     int n_bufs;
     uint32_t channels;
+    uint32_t rate;   // Subsy eklemesi: ses kancası için
     uint8_t *ring;
     size_t ring_cap;
     size_t read_pos;
@@ -142,6 +143,7 @@ void ios_chiaki_audio_output_settings(uint32_t channels, uint32_t rate, void *pt
         return;
 
     ao->channels = channels;
+    ao->rate = rate;   // Subsy eklemesi
 
     run_on_main(^{
         audio_teardown(ao);
@@ -215,4 +217,9 @@ void ios_chiaki_opus_frame_bridge(int16_t *buf, size_t samples_per_channel, void
     if (!ao || !ao->channels || !buf || samples_per_channel == 0)
         return;
     ios_chiaki_audio_output_frame(buf, samples_per_channel * ao->channels, user);
+    // Subsy eklemesi: oyun sesi kaydı (tanıtım videosu, yalnız deneme derlemesi kancayı verir).
+    subsy_ses_kancasi_t k = subsy_ses_kancasi;
+    if (k) k(buf, samples_per_channel, ao->channels, ao->rate);
 }
+
+subsy_ses_kancasi_t subsy_ses_kancasi = NULL;

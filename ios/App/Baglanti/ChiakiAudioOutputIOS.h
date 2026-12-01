@@ -19,6 +19,11 @@ void ios_chiaki_audio_output_frame(int16_t *buf, size_t total_interleaved_sample
 /// ChiakiOpusDecoderFrameCallback: samples_per_channel from lib; forwards as interleaved sample count.
 void ios_chiaki_opus_frame_bridge(int16_t *buf, size_t samples_per_channel, void *user);
 
+/// Subsy eklemesi (2026-12-01): çözülmüş PCM'in bir kopyası bu kancaya da verilir (tanıtım videosu için oyun sesi kaydı).
+/// NULL ise hiçbir şey yapılmaz. Kanca Chiaki'nin iş parçacığında çağrılır.
+typedef void (*subsy_ses_kancasi_t)(const int16_t *buf, size_t samples_per_channel, uint32_t channels, uint32_t rate);
+extern subsy_ses_kancasi_t subsy_ses_kancasi;
+
 #ifdef __cplusplus
 }
 #endif

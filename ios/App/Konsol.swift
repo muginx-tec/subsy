@@ -105,6 +105,33 @@ final class Konsol: ObservableObject {
     private var bulunduBildirildi = false
 
     private var okumaAcik = false
+    /// "Kutu yakala": oyundaki telefon, mektup, not gibi yazılı kutular bulunup ayrı panelde çevrilir. Altyazı ekranındaki
+    /// düğmeyle açılır / kapanır (Selim, 2026-12-01: "çeviri ekranına bir ayar koyalım, kutu yakala gibi").
+    static var kutuYakala: Bool {
+        get { UserDefaults.standard.object(forKey: "kutuYakala") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "kutuYakala") }
+    }
+    private let alan2 = Alan2Okuyucu()
+    private let telefonBulucu = TelefonBulucu()
+    #if DEBUG
+    /// Tanıtım videosu kayıtları (oyun videosu, sahne kareleri) yalnız `-oyunKayit` ile açılınca.
+    private let oyunKayit = ProcessInfo.processInfo.arguments.contains("-oyunKayit")
+    /// Tanıtım videosu için (2026-12-01): telefon açıkken oyunun tam karesi 2 sn'de bir Documents/sahne/'ye, en çok 80.
+    private var sonSahne = 0.0
+    private func sahneKaydet(_ buffer: CVPixelBuffer) {
+        let simdi = Date().timeIntervalSince1970
+        guard simdi - sonSahne >= 2,
+              let kok = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        sonSahne = simdi
+        let klasor = kok.appendingPathComponent("sahne", isDirectory: true)
+        try? FileManager.default.createDirectory(at: klasor, withIntermediateDirectories: true)
+        guard ((try? FileManager.default.contentsOfDirectory(atPath: klasor.path))?.count ?? 0) < 80,
+              let renk = CGColorSpace(name: CGColorSpace.sRGB),
+              let veri = ci.jpegRepresentation(of: CIImage(cvPixelBuffer: buffer), colorSpace: renk, options: [:]) else { return }
+        let f = DateFormatter(); f.dateFormat = "HHmmss"
+        try? veri.write(to: klasor.appendingPathComponent(f.string(from: Date()) + ".jpg"))
+    }
+    #endif
     /// Kutu ayar ekranı açıkken: okuma sürer ama çevrilmez; okunan ham yazı ekranda gösterilir.
     var kutuAyari = false
     @Published var sonOkunan = ""
@@ -119,7 +146,7 @@ final class Konsol: ObservableObject {
     /// yani telefonla / yapay zekâ ile seçimi, sözlük ve elemeler aynen geçerlidir.
     func altyaziyiBaslat() {
         // Deneme: konsolsuz görünüş denemesi için örnek konuşma (uydurma replikler, oyun ve karakter adı yok).
-        if ProcessInfo.processInfo.arguments.contains("-altyaziOnizleme") && satirlar.isEmpty {
+        if ProcessInfo.processInfo.arguments.contains("-altyaziOnizleme") && !ProcessInfo.processInfo.arguments.contains("-senaryo") && satirlar.isEmpty {
             satirlar = Onizleme.replikler.enumerated().map { Satir(id: $0.offset + 1, konusan: nil, metin: $0.element, renk: $0.offset % 2) }
         }
         Pipeline.main?.onKonsolResult = { [weak self] r in self?.cevrildi(r) }
@@ -136,6 +163,9 @@ final class Konsol: ObservableObject {
             return
         }
         okumaAcik = true
+        #if DEBUG
+        if oyunKayit { OyunKaydedici.shared.baslat() }   // tanıtım videosu: altyazı ekranı açıkken oyun görüntüsü ve sesi kaydedilir
+        #endif
         yaz("altyazı okuma açık")
     }
 
@@ -158,9 +188,14 @@ final class Konsol: ObservableObject {
     }
 
     func altyaziyiDurdur() {
+        Task { @MainActor in Alan2Ceviri.shared.kapat() }   // sonraki açılışta eski panel görünmesin
         altyaziOzeti()
         okumaAcik = false
+        #if DEBUG
+        OyunKaydedici.shared.bitir()
+        #endif
         yenidenBaglan = false
+        kuyruguBosalt()
         Pipeline.main?.onKonsolResult = nil
         ornekZamanlayici?.invalidate(); ornekZamanlayici = nil
         ornekKipi = false
@@ -221,6 +256,7 @@ final class Konsol: ObservableObject {
 
     func ornegiHazirla() {
         satirlar = []; sonKaynak = ""; adRenkleri = [:]
+        kuyruguBosalt()
         ornekKipi = true
         ornekSira = 0
     }
@@ -250,45 +286,136 @@ final class Konsol: ObservableObject {
         let a = MetinOkuyucu.sade(r.original), b = MetinOkuyucu.sade(sonKaynak)
         let ayni = !b.isEmpty && (a.contains(b) || b.contains(a) || a.prefix(14) == b.prefix(14))
         sonKaynak = r.original
+        let sonSatir = bekleyen.last ?? satirlar.last   // sırada bekleyen varsa en yenisi o
         let renk: Int
         if let ad = r.speaker {
             if adRenkleri[ad] == nil { adRenkleri[ad] = adRenkleri.count % 3 }
             renk = adRenkleri[ad] ?? 0
-        } else if ayni, let son = satirlar.last {
+        } else if ayni, let son = sonSatir {
             renk = son.renk
         } else {
-            renk = ((satirlar.last?.renk ?? 1) + 1) % 2   // adsız oyunda replikler sırayla iki renk
+            renk = ((sonSatir?.renk ?? 1) + 1) % 2   // adsız oyunda replikler sırayla iki renk
         }
-        if ayni, !satirlar.isEmpty {
+        if ayni, !bekleyen.isEmpty {
+            bekleyen[bekleyen.count - 1].metin = r.translated
+            bekleyen[bekleyen.count - 1].konusan = r.speaker
+        } else if ayni, !satirlar.isEmpty {
             satirlar[satirlar.count - 1].metin = r.translated
             satirlar[satirlar.count - 1].konusan = r.speaker
         } else {
             siradakiId += 1
             replikSayisi[cevirmen, default: 0] += 1
             if !ornekKipi { Analiz.birKez("ilk_ceviri", ["ceviren": cevirmen]) }
-            satirlar.append(Satir(id: siradakiId, konusan: r.speaker, metin: r.translated, renk: renk))
-            if satirlar.count > 60 { satirlar.removeFirst(satirlar.count - 60) }   // geriye kaydırıp okumak için
+            ekle(Satir(id: siradakiId, konusan: r.speaker, metin: r.translated, renk: renk))
         }
         sonSure = "okuma \(Int(r.ocrMs)) ms · çeviri \(Int(r.translateMs)) ms (\(r.engine))"
     }
 
-    /// Çözücünün iş parçacığında: saniyede en çok 4 kare okunur, biri bitmeden öbürü başlamaz.
+    // MARK: Altyazı hızı (Selim, 2026-11-24: "4 kademe yap: hızlı, normal, yavaş, çok yavaş; normal şu anki; hızlıda yeni altyazı
+    // daha hızlı gelsin; yavaşta biraz daha okumaya izin verilsin, sonra diğeri gelsin; çok yavaşta daha da fazla").
+    // Hızlı: ekran saniyede ~7 kez okunur (normalde 4). Yavaş / çok yavaş: en yeni replik, uzunluğuna göre en az 2 / 3 sn ekranda
+    // en yeni olarak kalır; bu sürede gelen replikler sıraya girer ve sırayla gösterilir. Oyunun gerisinde çok kalınmasın diye
+    // sırada en çok 4 replik bekler; fazlası gelince en eskisi beklemeden gösterilir.
+
+    static let hizlar = 4
+    /// 0 hızlı, 1 normal, 2 yavaş, 3 çok yavaş. Hatırlanır.
+    static var hiz: Int {
+        get { (UserDefaults.standard.object(forKey: "altyaziHiz") as? Int) ?? 1 }
+        set { UserDefaults.standard.set(newValue, forKey: "altyaziHiz") }
+    }
+
+    private var bekleyen: [Satir] = []
+    private var sonGosterim = Date.distantPast
+    private var tutmaSuresi: TimeInterval = 0
+    private var kuyrukZamanlayici: Timer?
+
+    private func okumaSuresi(_ s: Satir) -> TimeInterval {
+        let harf = Double(s.metin.count + (s.konusan?.count ?? 0))
+        switch Self.hiz {
+        case 2: return max(2.0, harf * 0.06)
+        case 3: return max(3.0, harf * 0.09)
+        default: return 0
+        }
+    }
+
+    #if DEBUG
+    /// Yalnız deneme derlemesi: hız sırasının izi (Documents/hiz_kaydi.tsv): saat, olay, hız, bekleyen, tutma, metin başı.
+    private func hizKaydi(_ olay: String, _ s: Satir) {
+        guard let k = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
+        let url = k.appendingPathComponent("hiz_kaydi.tsv")
+        let f = DateFormatter(); f.dateFormat = "HH:mm:ss.SSS"
+        let satir = [f.string(from: Date()), olay, String(Self.hiz), String(bekleyen.count), String(format: "%.1f", tutmaSuresi),
+                     String(s.metin.prefix(40))].joined(separator: "\t") + "\n"
+        if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(Data(satir.utf8)); try? h.close() }
+        else { try? satir.write(to: url, atomically: true, encoding: .utf8) }
+    }
+    #endif
+
+    private func ekle(_ s: Satir) {
+        #if DEBUG
+        hizKaydi("geldi", s)
+        #endif
+        let hazir = Date() >= sonGosterim.addingTimeInterval(tutmaSuresi)
+        if bekleyen.isEmpty && (Self.hiz < 2 || hazir) { goster(s); return }
+        bekleyen.append(s)
+        if bekleyen.count > 4 { goster(bekleyen.removeFirst()) }   // oyunun çok gerisinde kalma
+        kuyruguIsle()
+    }
+
+    private func goster(_ s: Satir) {
+        #if DEBUG
+        hizKaydi("gosterildi", s)
+        #endif
+        satirlar.append(s)
+        if satirlar.count > 60 { satirlar.removeFirst(satirlar.count - 60) }   // geriye kaydırıp okumak için
+        sonGosterim = Date()
+        tutmaSuresi = okumaSuresi(s)
+    }
+
+    private func kuyruguIsle() {
+        guard kuyrukZamanlayici == nil else { return }
+        kuyrukZamanlayici = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] t in
+            guard let self, !self.bekleyen.isEmpty else { t.invalidate(); self?.kuyrukZamanlayici = nil; return }
+            if Self.hiz < 2 || Date() >= self.sonGosterim.addingTimeInterval(self.tutmaSuresi) {
+                self.goster(self.bekleyen.removeFirst())
+            }
+        }
+    }
+
+    private func kuyruguBosalt() {
+        kuyrukZamanlayici?.invalidate(); kuyrukZamanlayici = nil
+        bekleyen = []; tutmaSuresi = 0
+    }
+
+    /// Çözücünün iş parçacığında: normalde saniyede en çok 4 kare okunur (hızlıda ~7), biri bitmeden öbürü başlamaz.
     private func oku(_ buffer: CVPixelBuffer) {
         let now = Date().timeIntervalSince1970
-        guard okumaAcik || kutuAyari, !okuyor, now - sonOkuma > 0.25 else { return }
+        guard okumaAcik || kutuAyari, !okuyor, now - sonOkuma > (Self.hiz == 0 ? 0.15 : 0.25) else { return }
         okuyor = true
         sonOkuma = now
         okumaKuyrugu.async { [weak self] in
             guard let self else { return }
             let t0 = CFAbsoluteTimeGetCurrent()
             // Kare zaten düz ve yatay geliyor: yön düzeltmesi, siyah şerit denetimi gerekmez.
-            let image = MetinOkuyucu.kutu(of: buffer, box: Kutu.kayitli)
+            var telefon: Kutu?
+            // Elle işaretlenmez: yazılı büyük dikdörtgen (telefon, mektup) bütün ekranda aranır (TelefonBulucu).
+            if self.okumaAcik && Self.kutuYakala { telefon = self.telefonBulucu.bul(buffer, ci: self.ci) }
+            // Telefon altyazı kutusuna taşıyorsa o kısım altyazı okumasında karartılır: telefon yazısı altyazı sanılmasın
+            // (Selim, 2026-12-01: "telefondaki bir alanı aynı zamanda altyazı olarak çevirdi").
+            let image = MetinOkuyucu.kutu(of: buffer, box: Kutu.kayitli, maske: telefon)
             let satirlar = MetinOkuyucu.satirlar(image, context: self.ci)
             let text = MetinOkuyucu.altyaziSatirlari(satirlar).joined(separator: " ")
             let ms = (CFAbsoluteTimeGetCurrent() - t0) * 1000
             #if DEBUG
             if self.okumaAcik { self.kutuResmiKaydet(image, satirlar: satirlar) }
+            if self.oyunKayit, telefon != nil { self.sahneKaydet(buffer) }
             #endif
+            if self.okumaAcik {
+                if let k2 = telefon {
+                    self.alan2.ekranGordu = { [weak self] in self?.telefonBulucu.uzat() }
+                    self.alan2.oku(buffer, kutu: k2, ci: self.ci)
+                } else { DispatchQueue.main.async { Alan2Ceviri.shared.okundu([]) } }
+            }
             self.okuyor = false
             DispatchQueue.main.async {
                 if self.kutuAyari { self.sonOkunan = text; return }
@@ -621,10 +748,15 @@ final class Konsol: ObservableObject {
     private func kare(_ buffer: CVPixelBuffer) {
         sonKareZamani = Date()
         kareGeldi?(buffer)
+        #if DEBUG
+        if okumaAcik && oyunKayit { OyunKaydedici.shared.kare(buffer) }
+        #endif
         oku(buffer)
         sayac += 1
         let now = Date()
-        guard now.timeIntervalSince(sonOnizleme) > (kutuAyari ? 0.15 : 0.5) else { return }
+        // Önizleme yalnız kutu ayar ekranı açıkken (onu tek kullanan o). Eskiden bağlıyken her yarım saniyede yayımlanıyordu:
+        // Konsol'u izleyen her ekran (ana sayfa) yeniden çiziliyor, açık dil menüsü yanıp sönüyor ve kaymıyordu (Selim, 2026-12-01).
+        guard kutuAyari, now.timeIntervalSince(sonOnizleme) > 0.15 else { return }
         sonOnizleme = now
         let w = CVPixelBufferGetWidth(buffer), h = CVPixelBufferGetHeight(buffer)
         let image = CIImage(cvPixelBuffer: buffer)

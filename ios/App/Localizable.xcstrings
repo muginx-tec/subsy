@@ -821,6 +821,88 @@
         }
       }
     },
+    "Abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Ücret Google Play hesabından alınır; aboneliği Google Play'den yönetebilir ya da iptal edebilirsin.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتجدد الاشتراك تلقائيًا ما لم يتم إلغاؤه قبل 24 ساعة على الأقل من نهاية الفترة. يتم خصم المبلغ من حسابك في Google Play؛ ويمكنك إدارة الاشتراك أو إلغاؤه من Google Play."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Předplatné se automaticky obnovuje, pokud ho nezrušíš nejpozději 24 hodin před koncem období. Platba se strhává z tvého účtu Google Play; předplatné můžeš spravovat nebo zrušit v Google Play."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η συνδρομή ανανεώνεται αυτόματα, εκτός αν ακυρωθεί τουλάχιστον 24 ώρες πριν από το τέλος της περιόδου. Η χρέωση γίνεται στον λογαριασμό σου στο Google Play· μπορείς να διαχειριστείς ή να ακυρώσεις τη συνδρομή στο Google Play."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The subscription renews automatically unless it is cancelled at least 24 hours before the end of the period. Payment is charged to your Google Play account; you can manage or cancel the subscription in Google Play."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अवधि समाप्त होने से कम से कम 24 घंटे पहले रद्द न करने पर सदस्यता अपने आप नवीनीकृत हो जाती है। भुगतान आपके Google Play खाते से लिया जाता है; आप Google Play में सदस्यता प्रबंधित या रद्द कर सकते हैं।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az előfizetés automatikusan megújul, hacsak nem mondod le legalább 24 órával az időszak vége előtt. A díjat a Google Play-fiókodra terheljük; az előfizetést a Google Playben kezelheted vagy mondhatod le."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langganan diperpanjang otomatis kecuali dibatalkan setidaknya 24 jam sebelum periode berakhir. Pembayaran ditagihkan ke akun Google Play kamu; kamu bisa mengelola atau membatalkan langganan di Google Play."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de periode opzegt. Het bedrag wordt via je Google Play-account afgeschreven; je kunt het abonnement beheren of opzeggen in Google Play."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predplatné sa automaticky obnovuje, ak ho nezrušíš najneskôr 24 hodín pred koncom obdobia. Platba sa strháva z tvojho účtu Google Play; predplatné môžeš spravovať alebo zrušiť v Google Play."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenumerationen förnyas automatiskt om den inte sägs upp minst 24 timmar före periodens slut. Betalningen dras från ditt Google Play-konto; du kan hantera eller säga upp prenumerationen i Google Play."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การสมัครสมาชิกจะต่ออายุอัตโนมัติ เว้นแต่จะยกเลิกอย่างน้อย 24 ชั่วโมงก่อนสิ้นสุดรอบ ค่าบริการจะเรียกเก็บจากบัญชี Google Play ของคุณ คุณสามารถจัดการหรือยกเลิกการสมัครได้ใน Google Play"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підписка поновлюється автоматично, якщо її не скасувати щонайменше за 24 години до кінця періоду. Оплата списується з вашого облікового запису Google Play; керувати підпискою або скасувати її можна в Google Play."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gói đăng ký tự động gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi kỳ hạn kết thúc. Phí được tính vào tài khoản Google Play của bạn; bạn có thể quản lý hoặc hủy gói đăng ký trong Google Play."
+          }
+        }
+      }
+    },
     "Aboneliği yönet": {
       "localizations": {
         "ar": {
@@ -1227,6 +1309,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ngôn ngữ phụ đề"
+          }
+        }
+      }
+    },
+    "Altyazı çevirisi aynen devam eder. Bu düğmeyle açıp kapatabilirsin.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تستمر ترجمة الترجمة النصية كالمعتاد. يمكنك تشغيلها أو إيقافها بهذا الزر."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Překlad titulků pokračuje jako obvykle. Tímto tlačítkem funkci zapneš nebo vypneš."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η μετάφραση των υποτίτλων συνεχίζεται κανονικά. Ενεργοποίησέ το ή απενεργοποίησέ το με αυτό το κουμπί."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitle translation keeps going as usual. Turn it on or off with this button."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सबटाइटल का अनुवाद पहले की तरह चलता रहता है। इस बटन से इसे चालू या बंद करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A feliratok fordítása ugyanúgy folytatódik. Ezzel a gombbal kapcsolhatod be vagy ki."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terjemahan subtitle tetap berjalan seperti biasa. Nyalakan atau matikan dengan tombol ini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De ondertitelvertaling gaat gewoon door. Zet het aan of uit met deze knop."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preklad titulkov pokračuje ako zvyčajne. Týmto tlačidlom funkciu zapneš alebo vypneš."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Översättningen av undertexter fortsätter som vanligt. Slå på eller av med den här knappen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การแปลซับไตเติลยังทำงานตามปกติ เปิดหรือปิดได้ด้วยปุ่มนี้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переклад субтитрів триває як завжди. Вмикай або вимикай цією кнопкою."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản dịch phụ đề vẫn chạy như bình thường. Bật hoặc tắt bằng nút này."
           }
         }
       }
@@ -5331,6 +5495,88 @@
         }
       }
     },
+    "Ekrandaki yazı": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النص على الشاشة"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text na obrazovce"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κείμενο στην οθόνη"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text on screen"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्क्रीन पर लिखा"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szöveg a képernyőn"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks di layar"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekst op scherm"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text na obrazovke"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text på skärmen"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อความบนจอ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст на екрані"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chữ trên màn hình"
+          }
+        }
+      }
+    },
     "En": {
       "localizations": {
         "ar": {
@@ -7049,6 +7295,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hiểu cốt truyện và ngữ cảnh."
+          }
+        }
+      }
+    },
+    "Hızlı": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سريع"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rychle"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Γρήγορα"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तेज़"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gyors"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cepat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snel"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rýchlo"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snabbt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เร็ว"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидко"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhanh"
           }
         }
       }
@@ -9349,6 +9677,252 @@
         }
       }
     },
+    "Kutu yakala Subsy Pro'da": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقاط المربعات في Subsy Pro"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachytávání rámečků je v Subsy Pro"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ο εντοπισμός πλαισίων είναι στο Subsy Pro"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Box capture is in Subsy Pro"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॉक्स कैप्चर Subsy Pro में है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dobozfelismerés a Subsy Pro része"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangkap kotak ada di Subsy Pro"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaders vastleggen zit in Subsy Pro"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachytávanie rámčekov je v Subsy Pro"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fånga rutor finns i Subsy Pro"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จับกรอบข้อความมีใน Subsy Pro"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Захоплення рамок є в Subsy Pro"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt khung chữ có trong Subsy Pro"
+          }
+        }
+      }
+    },
+    "Kutu yakalama açık": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقاط المربعات مُفعّل"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachytávání rámečků zapnuto"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εντοπισμός πλαισίων ενεργός"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Box capture on"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॉक्स कैप्चर चालू"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobozfelismerés be"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangkap kotak aktif"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaders vastleggen aan"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachytávanie rámčekov zapnuté"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fånga rutor på"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จับกรอบข้อความ: เปิด"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Захоплення рамок увімкнено"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt khung chữ: bật"
+          }
+        }
+      }
+    },
+    "Kutu yakalama kapalı": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقاط المربعات متوقف"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachytávání rámečků vypnuto"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εντοπισμός πλαισίων ανενεργός"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Box capture off"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॉक्स कैप्चर बंद"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dobozfelismerés ki"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangkap kotak nonaktif"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaders vastleggen uit"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zachytávanie rámčekov vypnuté"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fånga rutor av"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จับกรอบข้อความ: ปิด"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Захоплення рамок вимкнено"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt khung chữ: tắt"
+          }
+        }
+      }
+    },
     "Küçük bir ipucu": {
       "localizations": {
         "ar": {
@@ -9677,6 +10251,88 @@
         }
       }
     },
+    "Normal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عادي"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normálně"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κανονικά"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सामान्य"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normál"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normaal"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normálne"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normalt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปกติ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звичайно"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bình thường"
+          }
+        }
+      }
+    },
     "Okunacak alan": {
       "localizations": {
         "ar": {
@@ -9755,6 +10411,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vùng được đọc"
+          }
+        }
+      }
+    },
+    "Okunuyor…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جارٍ القراءة…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čtení…"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανάγνωση…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पढ़ रहे हैं…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olvasás…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membaca…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lezen…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čítanie…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läser…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังอ่าน…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читання…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đọc…"
           }
         }
       }
@@ -10329,6 +11067,170 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bật phụ đề trong game"
+          }
+        }
+      }
+    },
+    "Oyunda telefon, mektup ya da not gibi yazılı bir kutu açıldığında Subsy onu kendiliğinden bulur ve çevirisini sağdaki ayrı panelde gösterir. Mesajlar kişi kişi ayrı kartlarda görünür, adlar çevrilmez.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما يظهر في اللعبة مربع فيه نص، مثل هاتف أو رسالة أو ملاحظة، يعثر عليه Subsy تلقائيًا ويعرض ترجمته في لوحة منفصلة على الجانب. تظهر الرسائل في بطاقات منفصلة لكل شخص، ولا تُترجم الأسماء."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Když se ve hře otevře rámeček s textem, třeba telefon, dopis nebo poznámka, Subsy ho sám najde a překlad zobrazí v samostatném panelu vpravo. Zprávy se zobrazují na samostatných kartách podle osob, jména se nepřekládají."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όταν στο παιχνίδι ανοίγει ένα πλαίσιο με κείμενο, όπως τηλέφωνο, γράμμα ή σημείωμα, το Subsy το βρίσκει μόνο του και δείχνει τη μετάφραση σε ξεχωριστό πάνελ στα δεξιά. Τα μηνύματα εμφανίζονται σε ξεχωριστές κάρτες ανά άτομο· τα ονόματα δεν μεταφράζονται."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a box of text such as a phone, letter or note opens in the game, Subsy finds it on its own and shows the translation in a separate panel on the right. Messages appear on separate cards per person; names are not translated."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब गेम में फ़ोन, चिट्ठी या नोट जैसा कोई लिखा हुआ बॉक्स खुलता है, तो Subsy उसे अपने आप ढूँढ लेता है और उसका अनुवाद दाईं ओर अलग पैनल में दिखाता है। संदेश हर व्यक्ति के लिए अलग कार्ड में दिखते हैं; नामों का अनुवाद नहीं होता।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha a játékban szöveges doboz nyílik meg, például telefon, levél vagy jegyzet, a Subsy magától megtalálja, és a fordítást külön panelen mutatja jobb oldalt. Az üzenetek személyenként külön kártyákon jelennek meg, a neveket nem fordítja."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat kotak berisi teks seperti ponsel, surat, atau catatan muncul di game, Subsy menemukannya sendiri dan menampilkan terjemahannya di panel terpisah di kanan. Pesan tampil di kartu terpisah per orang; nama tidak diterjemahkan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als er in de game een kader met tekst opent, zoals een telefoon, brief of notitie, vindt Subsy het zelf en toont de vertaling in een apart paneel rechts. Berichten verschijnen op aparte kaarten per persoon; namen worden niet vertaald."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keď sa v hre otvorí rámček s textom, napríklad telefón, list alebo poznámka, Subsy ho sám nájde a preklad zobrazí v samostatnom paneli vpravo. Správy sa zobrazujú na samostatných kartách podľa osôb, mená sa neprekladajú."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När en ruta med text, som en telefon, ett brev eller en lapp, öppnas i spelet hittar Subsy den själv och visar översättningen i en separat panel till höger. Meddelanden visas på separata kort per person; namn översätts inte."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อในเกมมีกรอบข้อความเปิดขึ้น เช่น โทรศัพท์ จดหมาย หรือโน้ต Subsy จะหาเจอเองและแสดงคำแปลในแผงแยกทางขวา ข้อความแสดงเป็นการ์ดแยกตามแต่ละคน ชื่อจะไม่ถูกแปล"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли в грі відкривається рамка з текстом, як-от телефон, лист чи записка, Subsy сам її знаходить і показує переклад в окремій панелі праворуч. Повідомлення показуються на окремих картках для кожної людини, імена не перекладаються."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi trong game mở ra một khung có chữ như điện thoại, thư hay ghi chú, Subsy tự tìm thấy và hiển thị bản dịch trong một bảng riêng bên phải. Tin nhắn hiện trên các thẻ riêng theo từng người; tên không được dịch."
+          }
+        }
+      }
+    },
+    "Oyundaki telefon, mesaj ve notların çevirisini görmek için Pro'yu aç ya da ücretsiz dene.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح Pro أو جرّبه مجانًا لترى ترجمة الهاتف والرسائل والملاحظات داخل اللعبة."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevři Pro nebo ho vyzkoušej zdarma a uvidíš překlad telefonů, zpráv a poznámek ve hře."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιξε το Pro ή δοκίμασέ το δωρεάν για να δεις τη μετάφραση τηλεφώνων, μηνυμάτων και σημειωμάτων στο παιχνίδι."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Pro or try it free to see translations of in-game phones, messages and notes."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "गेम के फ़ोन, संदेशों और नोट्स का अनुवाद देखने के लिए Pro खोलें या मुफ़्त में आज़माएँ।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyisd meg a Prót, vagy próbáld ki ingyen, hogy lásd a játékbeli telefonok, üzenetek és jegyzetek fordítását."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Pro atau coba gratis untuk melihat terjemahan ponsel, pesan, dan catatan di dalam game."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Pro of probeer het gratis om vertalingen van telefoons, berichten en notities in de game te zien."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvor Pro alebo ho vyskúšaj zadarmo a uvidíš preklad telefónov, správ a poznámok v hre."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Pro eller prova gratis för att se översättningar av telefoner, meddelanden och lappar i spelet."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Pro หรือทดลองใช้ฟรีเพื่อดูคำแปลของโทรศัพท์ ข้อความ และโน้ตในเกม"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрий Pro або спробуй безкоштовно, щоб бачити переклад телефонів, повідомлень і записок у грі."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Pro hoặc dùng thử miễn phí để xem bản dịch điện thoại, tin nhắn và ghi chú trong game."
           }
         }
       }
@@ -12137,6 +13039,88 @@
         }
       }
     },
+    "Pro'yu aç": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح Pro"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevřít Pro"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Άνοιγμα Pro"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Pro"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro खोलें"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro megnyitása"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Pro"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro openen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otvoriť Pro"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Pro"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Pro"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити Pro"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Pro"
+          }
+        }
+      }
+    },
     "Satın alma tamamlanamadı.": {
       "localizations": {
         "ar": {
@@ -13035,6 +14019,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã kết nối máy chủ"
+          }
+        }
+      }
+    },
+    "Tamam": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسنًا"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ठीक है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตกลง"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гаразд"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
@@ -14761,6 +15827,88 @@
         }
       }
     },
+    "YENİ": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جديد"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOVÉ"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ΝΕΟ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NEW"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नया"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ÚJ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BARU"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NIEUW"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NOVÉ"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NY"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใหม่"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "НОВЕ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MỚI"
+          }
+        }
+      }
+    },
     "Yakında": {
       "localizations": {
         "ar": {
@@ -15581,6 +16729,88 @@
         }
       }
     },
+    "Yavaş": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطيء"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomalu"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αργά"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "धीमा"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lassú"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lambat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langzaam"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomaly"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Långsamt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช้า"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повільно"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chậm"
+          }
+        }
+      }
+    },
     "Yazı boyunu alttaki A− / A+ ile ayarlarsın. Yukarı kaydırınca eski replikleri okursun.": {
       "localizations": {
         "ar": {
@@ -15741,6 +16971,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đã có phiên bản mới"
+          }
+        }
+      }
+    },
+    "Yeni: Kutu yakala": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جديد: التقاط المربعات"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novinka: Zachytávání rámečků"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Νέο: Εντοπισμός πλαισίων"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New: Box capture"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नया: बॉक्स कैप्चर"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újdonság: Dobozfelismerés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baru: Tangkap kotak"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuw: Kaders vastleggen"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novinka: Zachytávanie rámčekov"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nytt: Fånga rutor"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใหม่: จับกรอบข้อความ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нове: Захоплення рамок"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mới: Bắt khung chữ"
           }
         }
       }
@@ -16725,6 +18037,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rất nhanh: khoảng 0,3 giây."
+          }
+        }
+      }
+    },
+    "Çok yavaş": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بطيء جدًا"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velmi pomalu"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πολύ αργά"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very slow"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बहुत धीमा"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nagyon lassú"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sangat lambat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heel langzaam"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veľmi pomaly"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mycket långsamt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช้ามาก"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дуже повільно"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rất chậm"
           }
         }
       }

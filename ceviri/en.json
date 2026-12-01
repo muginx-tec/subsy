@@ -218,5 +218,22 @@
  "This version is no longer supported. Update Subsy from the App Store to continue.",
  "Update",
  "Privacy options",
- "No video right now, try again"
+ "No video right now, try again",
+ "Fast",
+ "Normal",
+ "Slow",
+ "Very slow",
+ "The subscription renews automatically unless it is cancelled at least 24 hours before the end of the period. Payment is charged to your Google Play account; you can manage or cancel the subscription in Google Play.",
+ "NEW",
+ "New: Box capture",
+ "When a box of text such as a phone, letter or note opens in the game, Subsy finds it on its own and shows the translation in a separate panel on the right. Messages appear on separate cards per person; names are not translated.",
+ "Subtitle translation keeps going as usual. Turn it on or off with this button.",
+ "OK",
+ "Box capture on",
+ "Box capture off",
+ "Text on screen",
+ "Reading…",
+ "Box capture is in Subsy Pro",
+ "Open Pro or try it free to see translations of in-game phones, messages and notes.",
+ "Open Pro"
 ]

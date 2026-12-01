@@ -9,11 +9,15 @@ struct KonsolAltyaziView: View {
     @ObservedObject private var konsol = Konsol.shared
     @ObservedObject private var magaza = ProMagaza.shared
     @ObservedObject private var reklam = OdulluReklam.shared
+    @ObservedObject private var ekran = Alan2Ceviri.shared
     /// Deneme bitince satış ekranı burada, oyunun içinde açılır (Selim, 2026-11-21). Bir kez.
     @State private var satis = false
     @Environment(\.requestReview) private var puanIste
     /// Son yeni replik ne zaman geldi: puan penceresi konuşmanın ortasında değil, sessizlikte açılsın.
     @State private var sonReplik = Date()
+    /// 40 sn hiç yeni replik gelmezse ekrandaki yazılar gizlenir (Selim, 2026-11-24: "40 sn hiçbir şey gelmezse yazı kalmasın");
+    /// yeni replik gelince geri gelir. Geçmiş silinmez.
+    @State private var sessiz = false
     @Environment(\.scenePhase) private var sahne
     @Environment(\.dismiss) private var dismiss
 
@@ -50,6 +54,24 @@ struct KonsolAltyaziView: View {
     /// Eski repliklerin parlaklığı (0 - 1; 0 = eskiler hiç görünmez). Alttaki çubukla ayarlanır, hatırlanır (Selim, 2026-11-22: "eski replikleri
     /// soluklaştıracak bir çubuk, solukluğunu ayarlayabileyim"). Varsayılan önceki sabit değer: 0,45.
     @AppStorage("altyaziEskiParlaklik") private var eskiParlaklik = 0.45
+    /// Altyazı hızı (Konsol.hiz ile aynı ayar): 0 hızlı, 1 normal, 2 yavaş, 3 çok yavaş. Alttaki düğmeyle kademe kademe değişir.
+    @AppStorage("altyaziHiz") private var hiz = 1
+    /// Kutu yakala (Konsol.kutuYakala ile aynı ayar): oyundaki telefon / mektup / not ayrı panelde çevrilir.
+    @AppStorage("kutuYakala") private var kutuYakala = true
+    /// "Yeni" bilgisi okundu mu: okunana ("Tamam") kadar düğmede YENİ rozeti ve sallanma (Selim, 2026-12-01).
+    @AppStorage("kutuYakalaBilgiGoruldu") private var kutuBilgiGoruldu = false
+    @State private var kutuBilgiAcik = false
+    @State private var salla = false
+    /// Hız düğmesine basınca kısa süre ekranda kademenin adı görünür.
+    @State private var hizYazisi: String?
+    private static let hizAdlari = ["Hızlı", "Normal", "Yavaş", "Çok yavaş"]
+    private static let hizSimgeleri = ["hare.fill", "figure.walk", "tortoise", "tortoise.fill"]
+    private func sonrakiHiz() {
+        hiz = (hiz + 1) % Konsol.hizlar
+        let yazi = L(Self.hizAdlari[hiz])
+        withAnimation { hizYazisi = yazi }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { if hizYazisi == yazi { withAnimation { hizYazisi = nil } } }
+    }
     /// Altyazının çizildiği alanın yüksekliği (döndürülmüş hâlde): en yeni repliğin yazısı buna göre sınırlanır.
     @State private var alanYuksekligi: CGFloat = 400
     @State private var alanGenisligi: CGFloat = 800
@@ -116,8 +138,12 @@ struct KonsolAltyaziView: View {
             UIApplication.shared.isIdleTimerDisabled = true   // ekran kararmasın
             yonuIzle()
             konsol.altyaziyiBaslat()
+            #if DEBUG
+            ekran.onizlemeyiYukle()
+            #endif
             ipucu = true
             #if DEBUG
+            if Senaryo.acik { ipucu = false; Task { await Senaryo.oynat(konsol) } }
             if ProcessInfo.processInfo.arguments.contains("-denemeBittiOnizleme") { satis = true }
             if ProcessInfo.processInfo.arguments.contains("-sureBittiOnizleme") { UcretsizSure.doldur(); ipucu = false; konsol.ucretsizBitti = true }
             if ProcessInfo.processInfo.arguments.contains("-teklifOnizleme") { DenemeTeklifi.satir = DenemeTeklifi.ilk; DenemeTeklifi.gosterim = 0; ipucu = false; sonReplik = .distantPast; Puan.sorulanSurum = Puan.surum }
@@ -149,6 +175,8 @@ struct KonsolAltyaziView: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(2))
                 sureyeBak(); denemeSonunaBak(); puanaBak(); teklifeBak()
+                let gizle = !konsol.ornekKipi && !konsol.satirlar.isEmpty && Date().timeIntervalSince(sonReplik) >= 40
+                if gizle != sessiz { withAnimation(.easeOut(duration: 0.6)) { sessiz = gizle } }
             }
         }
         .onChange(of: konsol.satirlar.last?.id) { _, yeni in
@@ -157,6 +185,7 @@ struct KonsolAltyaziView: View {
             Puan.satir += 1
             if !magaza.aktif { DenemeTeklifi.satir += 1 }
             sonReplik = Date()
+            if sessiz { sessiz = false }   // yeni replik gelince yazılar hemen geri gelsin
         }
         .onChange(of: konsol.proNotu) { _, _ in denemeSonunaBak() }
         .sheet(isPresented: $satis) {
@@ -233,13 +262,15 @@ struct KonsolAltyaziView: View {
             Text(L("Ücretsiz çeviri yarın yeniden açılır. Şimdi devam etmek için:"))
                 .font(.system(size: 13.5 * taban)).foregroundColor(.white.opacity(0.75))
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            // Asıl seçenek: ödüllü video. Oyuncu kendisi seçer, oyun kendiliğinden durmaz.
+            // Asıl seçenek: ödüllü video. Oyuncu kendisi seçer, oyun kendiliğinden durmaz. Günde en çok 2 video.
+            if UcretsizSure.videoHakkiVar {
             Button {
                 Analiz.olay("sure_bitti_video")
                 // Video hazır değilse geri çekilmeyi beklemeden yeniden dene (düğme bunun için hep basılabilir).
                 guard reklam.hazir else { reklam.simdiYukle(); return }
                 reklam.goster {
                     UcretsizSure.ekDakika += OdulluReklam.dakika
+                    UcretsizSure.izlenenVideo += 1
                     withAnimation { konsol.ucretsizBitti = false }
                 }
             } label: {
@@ -256,6 +287,7 @@ struct KonsolAltyaziView: View {
                 .background(Capsule().fill(Theme.pro))
             }
             .buttonStyle(Basili()).disabled(reklam.yukleniyor && !reklam.hazir)
+            }
             if denemeVar {
                 Button {
                     Analiz.olay("sure_bitti_deneme")
@@ -364,6 +396,105 @@ struct KonsolAltyaziView: View {
             .background(Capsule().fill(Color.white.opacity(0.08)))
     }
 
+    /// İkinci okuma alanının paneli varken altyazı sola çekilir.
+    private var ekranPaneliGenisligi: CGFloat {
+        !kutuYakala || ekran.bloklar.isEmpty && !ekran.bekliyor ? 0 : alanGenisligi * 0.42
+    }
+
+    /// İkinci okuma alanı (2026-12-01): oyundaki telefon / not yazısı altyazıdan ayrı, öbek öbek.
+    /// Ad ya da başlık camgöbeği ve çevrilmeden, gövdenin çevirisi altında, her öbek ayrı kart.
+    private var ekranPaneli: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Label(L("Ekrandaki yazı"), systemImage: "iphone")
+                    .font(.system(size: 14 * taban, weight: .bold)).foregroundColor(.cyan)
+                Spacer()
+                if ekran.bekliyor { ProgressView().tint(.cyan).scaleEffect(0.9 * taban) }
+            }
+            if ekran.bloklar.isEmpty {
+                Text(L("Okunuyor…")).font(.system(size: 16 * taban)).foregroundColor(Color.white.opacity(0.45))
+            }
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(ekran.bloklar) { b in
+                        VStack(alignment: .leading, spacing: 3) {
+                            if let ad = b.ad {
+                                Text(ad).font(.system(size: (b.govde.isEmpty ? 13 : 15) * taban, weight: .bold))
+                                    .foregroundColor(b.govde.isEmpty ? Color.white.opacity(0.45) : .cyan)
+                            }
+                            if !b.govde.isEmpty {
+                                Text(b.ceviri ?? (magaza.aktif ? "…" : b.govde)).font(.system(size: 18 * taban, weight: .medium))
+                                    .foregroundColor(b.ceviri == nil && magaza.aktif ? Color.white.opacity(0.35) : .white)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12).padding(.vertical, b.govde.isEmpty ? 4 : 9)
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(b.govde.isEmpty ? 0 : 0.07)))
+                    }
+                }
+            }
+            // Pro'ya özel (Selim, 2026-12-01: "pencere açılsın ama içi bulanık olsun, üstünde Pro satın alma olsun"):
+            // ücretsiz kullanıcıda yazılar çevrilmez, bulanık görünür.
+            .frame(minHeight: magaza.aktif ? 0 : 240 * taban, alignment: .top)
+            .blur(radius: magaza.aktif ? 0 : 7)
+            .allowsHitTesting(magaza.aktif)
+            .overlay {
+                if !magaza.aktif {
+                    // Süre bitti kartıyla aynı görünüş (Selim: "diğer kartlara benzesin, her yerde başka görsel kullanmayalım").
+                    let denemeVar = ProMagaza.ucretsizDeneme && magaza.kilit && !magaza.denemeKullanildi
+                    VStack(spacing: 12 * taban) {
+                        Image(systemName: "lock.fill").font(.system(size: 24 * taban, weight: .semibold)).foregroundColor(Theme.pro)
+                        Text(L("Kutu yakala Subsy Pro'da"))
+                            .font(.system(size: 17 * taban, weight: .bold)).foregroundColor(.white)
+                            .multilineTextAlignment(.center)
+                        Text(L("Oyundaki telefon, mesaj ve notların çevirisini görmek için Pro'yu aç ya da ücretsiz dene."))
+                            .font(.system(size: 13.5 * taban)).foregroundColor(.white.opacity(0.75))
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        if denemeVar {
+                            Button {
+                                Analiz.olay("kutu_yakala_deneme")
+                                Task { await magaza.denemeAl() }
+                            } label: {
+                                HStack(spacing: 8) {
+                                    if magaza.islenen == "deneme" { ProgressView().tint(Theme.proKoyu1) } else { Image(systemName: "gift.fill") }
+                                    Text(L("45 dakika ücretsiz dene")).lineLimit(1).minimumScaleFactor(0.7)
+                                }
+                                .font(.system(size: 16 * taban, weight: .bold)).foregroundColor(Theme.proKoyu1)
+                                .frame(maxWidth: .infinity).padding(.vertical, 12 * taban)
+                                .background(Capsule().fill(Theme.pro))
+                            }
+                            .buttonStyle(Basili()).disabled(magaza.calisiyor)
+                        }
+                        Button {
+                            Analiz.olay("kutu_yakala_pro")
+                            proAcik = true
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "sparkles")
+                                Text(L("Subsy Pro'ya bak")).underline()
+                            }
+                            .font(.system(size: 16 * taban, weight: .bold)).foregroundColor(Theme.pro)
+                            .padding(.vertical, 6)
+                        }
+                    }
+                    .padding(.horizontal, 18 * taban).padding(.vertical, 18 * taban)
+                    .background(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(LinearGradient(colors: [Theme.proKoyu1, Theme.proKoyu2], startPoint: .top, endPoint: .bottom)))
+                    .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.white.opacity(0.18), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.5), radius: 24)
+                    .padding(.horizontal, 6)
+                }
+            }
+        }
+        .padding(14)
+        .frame(width: alanGenisligi * 0.42 - 14, alignment: .topLeading)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(red: 0.08, green: 0.13, blue: 0.24)))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.cyan.opacity(0.45), lineWidth: 1.5))
+        .animation(.easeOut(duration: 0.2), value: ekran.bloklar)
+    }
+
     private var icerik: some View {
         ZStack(alignment: .bottom) {
             Color(red: 10 / 255, green: 16 / 255, blue: 40 / 255).ignoresSafeArea()
@@ -435,11 +566,46 @@ struct KonsolAltyaziView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).padding(.top, 14)
                 .zIndex(12)
             }
+            if kutuBilgiAcik {
+                VStack(alignment: .leading, spacing: 10 * taban) {
+                    Label(L("Yeni: Kutu yakala"), systemImage: "iphone.gen3.radiowaves.left.and.right")
+                        .font(.system(size: 17 * taban, weight: .bold)).foregroundColor(.cyan)
+                    Text(L("Oyunda telefon, mektup ya da not gibi yazılı bir kutu açıldığında Subsy onu kendiliğinden bulur ve çevirisini sağdaki ayrı panelde gösterir. Mesajlar kişi kişi ayrı kartlarda görünür, adlar çevrilmez."))
+                        .font(.system(size: 14 * taban)).foregroundColor(.white.opacity(0.92)).fixedSize(horizontal: false, vertical: true)
+                    Text(L("Altyazı çevirisi aynen devam eder. Bu düğmeyle açıp kapatabilirsin."))
+                        .font(.system(size: 14 * taban)).foregroundColor(.white.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                    Button { withAnimation { kutuBilgiAcik = false; kutuBilgiGoruldu = true } } label: {
+                        Text(L("Tamam")).font(.system(size: 15 * taban, weight: .semibold)).foregroundColor(.white)
+                            .padding(.horizontal, 22).padding(.vertical, 9).background(Capsule().fill(Theme.accent))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+                .padding(18 * taban)
+                .frame(maxWidth: 460 * taban, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 16).fill(Color(red: 0.13, green: 0.16, blue: 0.28)))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.cyan.opacity(0.4), lineWidth: 1))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .zIndex(14).transition(.opacity)
+            }
+            if let hizYazisi {
+                Text(hizYazisi)
+                    .font(.system(size: 18 * taban, weight: .bold)).foregroundColor(.white)
+                    .padding(.horizontal, 18).padding(.vertical, 10)
+                    .background(Capsule().fill(Color.black.opacity(0.6)))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 64)
+                    .zIndex(13).transition(.opacity)
+            }
             if konsol.satirlar.isEmpty {
                 Text(konsol.ornekKipi ? L("Çevriliyor...") : (konsol.gosterilemez ? L("Konsolda açık olan içerik Uzaktan Oynama'da gösterilemiyor. Bir oyun aç, altyazı kendiliğinden gelir.") : (konsol.durum == .bagli ? L("Altyazı bekleniyor...") : L("PS5 bağlı değil"))))
                     .multilineTextAlignment(.center).padding(.horizontal, 80)
                     .font(.system(size: 22, weight: .medium)).foregroundColor(Color.white.opacity(0.35))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            if kutuYakala && (!ekran.bloklar.isEmpty || ekran.bekliyor) {
+                ekranPaneli
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                    .padding(.trailing, 14).padding(.vertical, 14).padding(.bottom, 50)
+                    .zIndex(8).transition(.move(edge: .trailing).combined(with: .opacity))
             }
             // Konuşma kaydırılabilir: yukarı kaydırınca eski replikler okunur; yeni replik gelince en alta döner.
             ScrollViewReader { proxy in
@@ -453,9 +619,13 @@ struct KonsolAltyaziView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 64).padding(.top, 20).padding(.bottom, 8)
+                    .padding(.trailing, ekranPaneliGenisligi)
                     .animation(.easeOut(duration: 0.18), value: konsol.satirlar.last?.id)
                 }
                 .defaultScrollAnchor(.top)
+                // iOS 27: kaydırma kenarı efekti 90 derece döndürülmüş bu ekranda replikleri tümden örtüyordu (2026-12-01, 27.2 simülatörü).
+                .scrollEdgeEffectHidden(true, for: .all)
+                .opacity(sessiz ? 0 : 1)
                 // İki kez dokun / uzun bas yalnız altyazı alanında: alt çubuktaki A+ / A− / solukluk düğmelerine hızlı
                 // iki kez basınca ekran kapanıyordu (Selim, 2026-11-23).
                 .contentShape(Rectangle())
@@ -501,6 +671,62 @@ struct KonsolAltyaziView: View {
                         .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.10)))
                 }
                 .buttonStyle(Basili())
+                // Altyazı hızı (Selim, 2026-11-24): solukluk düğmesi gibi; altta 4 çizgi, dolu olanlar hız (4 hızlı ... 1 çok yavaş).
+                Button(action: sonrakiHiz) {
+                    VStack(spacing: 4) {
+                        Image(systemName: Self.hizSimgeleri[min(max(hiz, 0), 3)])
+                            .font(.system(size: 15, weight: .semibold)).foregroundColor(Color.white.opacity(0.8))
+                        HStack(spacing: 2) {
+                            ForEach(0..<4, id: \.self) { i in
+                                Capsule().fill(i < 4 - hiz ? Theme.accent : Color.white.opacity(0.18)).frame(width: 7, height: 4)
+                            }
+                        }
+                    }
+                    .frame(width: 48, height: 40)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.10)))
+                }
+                .buttonStyle(Basili())
+                // Kutu yakala aç / kapa: açıkken simge dolu ve mavi çizgili.
+                Button {
+                    kutuYakala.toggle()
+                    if !kutuYakala { ekran.kapat() }
+                    let yazi = kutuYakala ? L("Kutu yakalama açık") : L("Kutu yakalama kapalı")
+                    withAnimation { hizYazisi = yazi }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { if hizYazisi == yazi { withAnimation { hizYazisi = nil } } }
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: kutuYakala ? "iphone.gen3.radiowaves.left.and.right" : "iphone.gen3.slash")
+                            .font(.system(size: 15, weight: .semibold)).foregroundColor(Color.white.opacity(0.8))
+                        Capsule().fill(kutuYakala ? Theme.accent : Color.white.opacity(0.18)).frame(width: 24, height: 4)
+                    }
+                    .frame(width: 48, height: 40)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.10)))
+                }
+                .buttonStyle(Basili())
+                // Yeni özellik: üstte "YENİ" ve "i" rozeti; bilgi okunana kadar YENİ rozeti sallanır.
+                .overlay(alignment: .topLeading) {
+                    if !kutuBilgiGoruldu {
+                        Text(L("YENİ")).font(.system(size: 10 * taban, weight: .heavy)).foregroundColor(.white)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Capsule().fill(Color.orange))
+                            .fixedSize()
+                            // Dikkat çeken rozet sallanır, düğme değil (Selim: "kutu değil yeni oynasın").
+                            .rotationEffect(.degrees(salla ? 12 : -12))
+                            .scaleEffect(salla ? 1.12 : 0.95)
+                            .animation(.easeInOut(duration: 0.18).repeatForever(autoreverses: true), value: salla)
+                            .offset(x: -24, y: -14)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .overlay(alignment: .topTrailing) {
+                    Button { withAnimation { kutuBilgiAcik = true } } label: {
+                        Image(systemName: "info.circle.fill").font(.system(size: 20 * taban, weight: .bold))
+                            .foregroundStyle(.white, Theme.accent)
+                            .frame(width: 30, height: 30).contentShape(Rectangle())
+                    }
+                    .offset(x: 18, y: -16)
+                }
+                .onAppear { salla = true }
                 boyDugmesi("A−", 15) { boyAyarla(boy - 0.1) }
                 boyDugmesi("A+", 19) { boyAyarla(boy + 0.1) }
             }

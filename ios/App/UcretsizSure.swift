@@ -9,13 +9,27 @@ enum UcretsizSure {
     /// Sınırın geçerli olduğu altyazı dilleri (Selim, 2026-11-23: "dili Arapça olan herkese yapalım"; önce yalnız Suudi mağazasıydı).
     /// Ülke yerine dil: Arapça oynayan her ülkede aynı durumda (telefon çevirisi Arapçayı destekliyor, bedava yol açık),
     /// ve dili değiştirerek atlatmak Arapça altyazıyı da kaybettirir. Sunucudan liste gelince bunun yerine o kullanılacak.
-    static var diller: Set<String> = ["ar"]
+    static var diller: Set<String> = {
+        if let a = UserDefaults.standard.stringArray(forKey: "ucretsizDiller") { return Set(a) }
+        return ["ar"]
+    }()
     /// Günlük ücretsiz süre (Selim, 2026-11-23: "30 dk yapıyoruz"; önce 45).
     static var gunlukDakika: Int {
         #if DEBUG
         if let d = testDakika { return d }
         #endif
-        return 30
+        let d = UserDefaults.standard.integer(forKey: "ucretsizDakika")
+        return d > 0 ? d : 30
+    }
+
+    /// Sunucudan gelen ayar (`/pro` cevabındaki "ucretsiz"): dil listesi, günlük dakika, günlük video sınırı. Telefonda saklanır,
+    /// sunucuya ulaşılamazsa son bilinen değer ya da kodun varsayılanı geçerli. Güncelleme gerekmez.
+    static func sunucudan(_ a: [String: Any]?) {
+        guard let a else { return }
+        let u = UserDefaults.standard
+        if let d = a["diller"] as? [String] { diller = Set(d); u.set(d, forKey: "ucretsizDiller") }
+        if let m = a["dakika"] as? Int, m > 0 { u.set(m, forKey: "ucretsizDakika") }
+        if let v = a["video"] as? Int, v >= 0 { u.set(v, forKey: "ucretsizVideo") }
     }
 
     #if DEBUG
@@ -63,7 +77,7 @@ enum UcretsizSure {
 
     /// Günün sayacı. Anahtar Zinciri'nde (Kasa) saklanır: uygulama silinip yeniden kurulsa da kalır, böylece silip kurarak
     /// sıfırlanamaz (Selim, 2026-11-23: "uygulamayı silip yüklersem?"). Bellekte tutulur; diske en çok 10 sn'de bir yazılır.
-    private struct Kayit: Codable { var gun: String; var saniye: Double; var ek: Int }
+    private struct Kayit: Codable { var gun: String; var saniye: Double; var ek: Int; var video: Int? = nil }
     private static let kasaAnahtari = "ucretsizSure"
     private static var kayit: Kayit = {
         if let d = Kasa.oku(kasaAnahtari), let k = try? JSONDecoder().decode(Kayit.self, from: d) { return k }
@@ -88,6 +102,20 @@ enum UcretsizSure {
     static var kullanilan: Double {
         gunuDenetle(); return kayit.saniye
     }
+
+    /// Günde en çok kaç ödüllü video (Selim, 2026-11-26: "2 video kısıtını koy"). 21 video izleyen biri Pro'yu geciktiriyordu.
+    static var enCokVideo: Int {
+        UserDefaults.standard.object(forKey: "ucretsizVideo") == nil ? 2 : UserDefaults.standard.integer(forKey: "ucretsizVideo")
+    }
+
+    /// Bugün izlenen ödüllü video sayısı.
+    static var izlenenVideo: Int {
+        get { gunuDenetle(); return kayit.video ?? 0 }
+        set { gunuDenetle(); kayit.video = newValue; kaydet(hemen: true) }
+    }
+
+    /// Bugün hâlâ video hakkı var mı.
+    static var videoHakkiVar: Bool { izlenenVideo < enCokVideo }
 
     /// Video izleyerek kazanılan ek dakika (bugün).
     static var ekDakika: Int {

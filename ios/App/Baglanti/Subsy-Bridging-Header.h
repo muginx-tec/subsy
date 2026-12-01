@@ -3,5 +3,6 @@
 #import "ChiakiSessionBridge.h"
 #import "SessionEventReceiver.h"
 #import "VideoDecoder.h"
+#import "ChiakiAudioOutputIOS.h"
 #import "DiscoveryBridge.h"
 #import "RegistBridge.h"

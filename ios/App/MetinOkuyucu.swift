@@ -6,9 +6,14 @@ import Vision
 /// Kare konsoldan düz ve yatay gelir; kullanıcının ayarladığı kutu kırpılıp okunur.
 enum MetinOkuyucu {
     /// Okunacak kutu: kare içinde kutunun kapladığı alan.
-    static func kutu(of pixelBuffer: CVPixelBuffer, box: Kutu) -> CIImage {
-        let image = CIImage(cvPixelBuffer: pixelBuffer)
+    /// `maske` verilirse o bölge (ör. oyundaki telefon) kırpmadan önce siyaha boyanır.
+    static func kutu(of pixelBuffer: CVPixelBuffer, box: Kutu, maske: Kutu? = nil) -> CIImage {
+        var image = CIImage(cvPixelBuffer: pixelBuffer)
         let a = image.extent
+        if let m = maske {
+            let r = CGRect(x: a.minX + a.width * (m.cx - m.w / 2), y: a.minY + a.height * (m.cy - m.h / 2), width: a.width * m.w, height: a.height * m.h)
+            image = CIImage(color: .black).cropped(to: r).composited(over: image)
+        }
         let w = a.width * box.w, h = a.height * box.h
         let crop = CGRect(x: a.minX + a.width * box.cx - w / 2, y: a.minY + a.height * box.cy - h / 2, width: w, height: h).intersection(a)
         return image.cropped(to: crop).transformed(by: CGAffineTransform(translationX: -crop.minX, y: -crop.minY))
@@ -86,4 +91,5 @@ struct Kutu: Codable, Equatable {
         }
         set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: "kutu") }
     }
+
 }

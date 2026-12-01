@@ -19,6 +19,9 @@ Bu kod uygulamaya girdiği için **telefon uygulamasının tamamı AGPL-3.0 ile 
   çağrıyı denetimsiz çağırıyor, verilmemişse uygulama çöküyordu (2026-11-18). Durum `SubsyGosterilemez`
   bildirimiyle uygulamaya iletilir.
 
+- `ChiakiAudioOutputIOS.m/.h` (2026-12-01): çözülmüş sesin bir kopyası `subsy_ses_kancasi` kancasına verilir ("Subsy eklemesi").
+  Kanca yalnız deneme derlemesinde verilir (tanıtım videosu için oyun sesi kaydı); mağaza sürümünde NULL, hiçbir şey yapmaz.
+
 ## Değişiklik: VideoDecoder.m (2026-11-23)
 Uygulama arka plana gidip dönünce iOS çözücü oturumunu geçersiz kılıyor (kVTInvalidSessionErr, -12903). Pylux'un çözücüsü
 oturumu yeniden kurmuyordu; bağlantı "bağlı" görünüp kare gelmiyordu. Şimdi -12903'te oturum silinir, sonraki karede

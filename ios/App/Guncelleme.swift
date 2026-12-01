@@ -24,6 +24,7 @@ enum Guncelleme {
         #endif
         Task { @MainActor in
             guard let d = await CloudTranslator.proDurumu() else { return }
+            UcretsizSure.sunucudan(d.ucretsiz)
             if eski(mevcut, enDusuk: d.enDusukSurum) {
                 if pencere == nil { Analiz.olay("guncelleme_zorunlu", ["en_dusuk": d.enDusukSurum]) }
                 goster(sahne)
