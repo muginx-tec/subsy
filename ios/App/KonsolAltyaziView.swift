@@ -414,33 +414,51 @@ struct KonsolAltyaziView: View {
             if ekran.bloklar.isEmpty {
                 Text(L("Okunuyor…")).font(.system(size: 16 * taban)).foregroundColor(Color.white.opacity(0.45))
             }
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(ekran.bloklar) { b in
-                        VStack(alignment: .leading, spacing: 3) {
-                            if let ad = b.ad {
-                                Text(ad).font(.system(size: (b.govde.isEmpty ? 13 : 15) * taban, weight: .bold))
-                                    .foregroundColor(b.govde.isEmpty ? Color.white.opacity(0.45) : .cyan)
-                            }
-                            if !b.govde.isEmpty {
-                                Text(b.ceviri ?? (magaza.aktif ? "…" : b.govde)).font(.system(size: 18 * taban, weight: .medium))
-                                    .foregroundColor(b.ceviri == nil && magaza.aktif ? Color.white.opacity(0.35) : .white)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 12).padding(.vertical, b.govde.isEmpty ? 4 : 9)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(b.govde.isEmpty ? 0 : 0.07)))
+            // Elle kaydırmak gerekmesin (Selim, 2026-12-01: "tableti TV'nin önüne koyuyorum, oraya uzanamıyorum", "küçültme,
+            // okunması zor olur, yavaşça aşağıya doğru aksın"): yazı boyu değişmez, sığmazsa kendi kendine yavaşça kayar.
+            if magaza.aktif {
+                KendiKayan(anahtar: ekran.ekranNo) { kartlar }
+            } else {
+                kilitliKartlar
+            }
+        }
+        .padding(14)
+        .frame(width: alanGenisligi * 0.42 - 14, alignment: .topLeading)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(red: 0.08, green: 0.13, blue: 0.24)))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.cyan.opacity(0.45), lineWidth: 1.5))
+        .animation(.easeOut(duration: 0.2), value: ekran.bloklar)
+    }
+
+    private var kartlar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(ekran.bloklar) { b in
+                VStack(alignment: .leading, spacing: 3) {
+                    if let ad = b.ad {
+                        Text(ad).font(.system(size: (b.govde.isEmpty ? 13 : 15) * taban, weight: .bold))
+                            .foregroundColor(b.govde.isEmpty ? Color.white.opacity(0.45) : .cyan)
+                    }
+                    if !b.govde.isEmpty {
+                        Text(b.ceviri ?? (magaza.aktif ? "…" : b.govde)).font(.system(size: 18 * taban, weight: .medium))
+                            .foregroundColor(b.ceviri == nil && magaza.aktif ? Color.white.opacity(0.35) : .white)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12).padding(.vertical, b.govde.isEmpty ? 4 : 9)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(b.govde.isEmpty ? 0 : 0.07)))
             }
+        }
+    }
+
+    private var kilitliKartlar: some View {
+        ScrollView(.vertical, showsIndicators: false) { kartlar }
             // Pro'ya özel (Selim, 2026-12-01: "pencere açılsın ama içi bulanık olsun, üstünde Pro satın alma olsun"):
             // ücretsiz kullanıcıda yazılar çevrilmez, bulanık görünür.
-            .frame(minHeight: magaza.aktif ? 0 : 240 * taban, alignment: .top)
-            .blur(radius: magaza.aktif ? 0 : 7)
-            .allowsHitTesting(magaza.aktif)
+            .frame(minHeight: 240 * taban, alignment: .top)
+            .blur(radius: 7)
+            .allowsHitTesting(false)
             .overlay {
-                if !magaza.aktif {
                     // Süre bitti kartıyla aynı görünüş (Selim: "diğer kartlara benzesin, her yerde başka görsel kullanmayalım").
                     let denemeVar = ProMagaza.ucretsizDeneme && magaza.kilit && !magaza.denemeKullanildi
                     VStack(spacing: 12 * taban) {
@@ -484,15 +502,7 @@ struct KonsolAltyaziView: View {
                     .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.white.opacity(0.18), lineWidth: 1))
                     .shadow(color: .black.opacity(0.5), radius: 24)
                     .padding(.horizontal, 6)
-                }
             }
-        }
-        .padding(14)
-        .frame(width: alanGenisligi * 0.42 - 14, alignment: .topLeading)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color(red: 0.08, green: 0.13, blue: 0.24)))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.cyan.opacity(0.45), lineWidth: 1.5))
-        .animation(.easeOut(duration: 0.2), value: ekran.bloklar)
     }
 
     private var icerik: some View {
@@ -751,7 +761,7 @@ struct KonsolAltyaziView: View {
     /// Yazının yüksekliği UIKit ile ölçülür: yalnız en yeni satır için, her yeni replikte bir kez.
     private func sigdir(_ metin: String, adVar: Bool) -> CGFloat {
         var punto = min(46 * boy * taban, enBuyukPunto)
-        let genislik = max(100, alanGenisligi - 128 - 16)   // yatay kenar boşlukları + renk çizgisi
+        let genislik = max(100, alanGenisligi - 128 - 16 - ekranPaneliGenisligi)   // yatay kenar boşlukları + renk çizgisi + yan panel
         let sinir = alanYuksekligi - 110 - (adVar ? 26 * taban : 0)   // üst boşluk, alt çubuk, konuşan adı
         while punto > 14 {
             let font = UIFont.systemFont(ofSize: punto, weight: .semibold)
@@ -814,5 +824,41 @@ enum Puan {
     static var sorulanSurum: String? {
         get { UserDefaults.standard.string(forKey: "puanSorulanSurum") }
         set { UserDefaults.standard.set(newValue, forKey: "puanSorulanSurum") }
+    }
+}
+
+/// Sığmayan içerik kendi kendine kayar: üstte bekler, yavaşça aşağı iner, altta bekler, başa döner. Elle de kaydırmaya gerek yok.
+private struct KendiKayan<Icerik: View>: View {
+    let anahtar: Int
+    @ViewBuilder let icerik: Icerik
+    @State private var boy: CGFloat = 0
+    @State private var bas = Date()
+
+    private let bekleme = 4.0, hiz = 26.0      // sn, nokta/sn
+
+    var body: some View {
+        GeometryReader { g in
+            TimelineView(.animation) { t in
+                icerik
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boy = $0 }
+                    .offset(y: -kayma(t.date, fazla: max(0, boy - g.size.height)))
+            }
+            .frame(width: g.size.width, height: g.size.height, alignment: .top)
+            .clipped()
+        }
+        .onChange(of: anahtar) { _, _ in bas = Date() }
+    }
+
+    private func kayma(_ simdi: Date, fazla: CGFloat) -> CGFloat {
+        guard fazla > 1 else { return 0 }
+        let yol = Double(fazla) / hiz
+        // Başa sıçramaz, yumuşakça döner (sıçrama "çeviri değişti" gibi görünüyordu).
+        let donus = 1.5
+        let x = max(0, simdi.timeIntervalSince(bas)).truncatingRemainder(dividingBy: 2 * bekleme + yol + donus)
+        if x < bekleme { return 0 }
+        if x < 2 * bekleme + yol { return min(fazla, CGFloat((x - bekleme) * hiz)) }
+        let u = (x - 2 * bekleme - yol) / donus
+        return fazla * CGFloat(1 - u * u * (3 - 2 * u))
     }
 }

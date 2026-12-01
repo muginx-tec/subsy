@@ -12,6 +12,7 @@ import Vision
 final class TelefonBulucu {
     private var son = 0.0
     private var sonBulunan: (Kutu, Double)?
+    private var sonGercek = 0.0
 
     /// Okuma kuyruğunda çağrılır. Telefonun yeri (alan biçiminde) ya da nil.
     func bul(_ buffer: CVPixelBuffer, ci: CIContext) -> Kutu? {
@@ -47,8 +48,14 @@ final class TelefonBulucu {
             let buyuk: Bool = b.width * b.height >= 0.06                               // ekranın en az %6'sı
             let yazili: Bool = merkezler.filter { b.contains($0) }.count >= 2         // içinde en az 2 satır yazı
             let kes = b.intersection(altyazi)
-            let altyazidaPay: CGFloat = kes.isNull ? 0 : (kes.width * kes.height) / (b.width * b.height)
-            return buyuk && yazili && altyazidaPay < 0.5
+            let kesAlan: CGFloat = kes.isNull ? 0 : kes.width * kes.height
+            let altyazidaPay: CGFloat = kesAlan / (b.width * b.height)
+            // Tam ekran menü (duraklat, yeniden başlat) telefon sanılmasın: altyazı alanını yutuyordu (Selim, 2026-12-01: "ana
+            // menüye çıktım, oyuna döndüm, altyazılar panelde çevrilmeye başladı"). Ekranın yarısından büyük ya da altyazı
+            // kutusunun çoğunu kaplayan kutu alınmaz.
+            let makul: Bool = b.width * b.height <= 0.5
+            let altyaziyiYutmaz: Bool = kesAlan / max(0.001, altyazi.width * altyazi.height) < 0.6
+            return buyuk && makul && yazili && altyazidaPay < 0.5 && altyaziyiYutmaz
         }
         let kutular: [CGRect] = (dik.results ?? []).map(\.boundingBox)
         let aday: CGRect? = kutular.filter(uygun).max { $0.width * $0.height < $1.width * $1.height }
@@ -58,6 +65,7 @@ final class TelefonBulucu {
             let p: CGFloat = 0.02
             let k = Kutu(cx: Double(b.midX), cy: Double(b.midY), h: Double(b.height + 2 * p), w: Double(b.width + 2 * p))
             sonBulunan = (k, simdi)
+            sonGercek = simdi
             return k
         }
         return hatirlanan(simdi)
@@ -65,8 +73,10 @@ final class TelefonBulucu {
 
     /// İçerik hâlâ okunuyor (mesaj açık): bulucu dikdörtgeni kaçırsa da son yer geçerli kalır
     /// (Selim: "ara sıra pencere kapanıp geri geliyor, aslında oyunda mesaj açık").
+    /// En çok 8 sn: gerçek bir bulma olmadan sonsuza kadar sürmesin (menü kapanınca alan takılı kalıyordu).
     func uzat() {
-        if let (k, _) = sonBulunan { sonBulunan = (k, Date().timeIntervalSince1970) }
+        let simdi = Date().timeIntervalSince1970
+        if let (k, _) = sonBulunan, simdi - sonGercek < 8 { sonBulunan = (k, simdi) }
     }
 
     private func hatirlanan(_ simdi: Double) -> Kutu? {

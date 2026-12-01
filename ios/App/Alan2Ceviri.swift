@@ -22,6 +22,9 @@ final class Alan2Ceviri: ObservableObject {
 
     /// Yeni ekran doğrulanmayı ya da çeviri bekliyor: panelde yükleniyor işareti (Selim: "biraz bekleme oluyor, loading işareti").
     @Published private(set) var bekliyor = false
+    /// Gösterilen ekran gerçekten değişince artar; panelin kayması yalnız o zaman başa döner.
+    @Published private(set) var ekranNo = 0
+    private var adayTekrar = 0
     private var aday: [String] = [] { didSet { durum() } }
     private var hafiza: [String: String] = [:]      // anahtar -> çeviri
     private var cevriliyor: Set<String> = [] { didSet { durum() } }
@@ -49,10 +52,17 @@ final class Alan2Ceviri: ObservableObject {
         if Self.ayniDuzen(yeni, bloklar.map(\.id)) {
             aday = []   // gösterilen ekranın başka okunuşu: dokunma
         } else if Self.ayniDuzen(yeni, aday) {
+            // Ekranın çoğu aynıysa (tek bir kırıntı girip çıktı) hemen yeniden kurulmaz: 4 okuma (2 sn) ister. Başka ekransa 2 okuma yeter
+            // (Selim, 2026-12-01: "çeviri değişip duruyor"; beğeni sayısı "O1K D7" diye okununca panel baştan kuruluyordu).
+            adayTekrar += 1
+            let ayniEkran = Self.ortusme(yeni, bloklar.map(\.id)) >= 0.6
+            if ayniEkran && adayTekrar < 3 { return }
+            if !ayniEkran { ekranNo += 1 }
             bloklar = gruplar.map { g in var g = g; g.ceviri = hafizadaBul(g.id).flatMap { hafiza[$0] }; return g }
             aday = []
         } else {
             aday = yeni
+            adayTekrar = 0
             // Düzen doğrulanmayı beklerken çeviri şimdiden başlar (Selim: "news'e girdim, çeviri baya geç geldi"):
             // iki okuma (~1 sn) ile çeviri (~1 sn) üst üste biner, sırayla değil.
             // Yalnız gerçekten yeni ekranda (gösterilenle öbeklerin yarısından azı tutuyorsa); aynı ekranın okuma oynaması
@@ -66,6 +76,13 @@ final class Alan2Ceviri: ObservableObject {
         // Pro'ya özel (Selim, 2026-12-01): Pro / deneme yoksa çevrilmez; panel bulanık açılır, üstünde Pro kartı.
         guard Self.izinli else { return }
         for b in bloklar where b.ceviri == nil && !b.govde.isEmpty && !cevriliyor.contains(b.id) { cevir(b) }
+    }
+
+    /// İki listenin örtüşmesi (0-1): benzeri bulunan öbekler / uzun listenin boyu.
+    nonisolated static func ortusme(_ a: [String], _ b: [String]) -> Double {
+        guard !a.isEmpty, !b.isEmpty else { return 0 }
+        let tutan = min(a.filter { x in b.contains { benzer(x, $0) } }.count, b.filter { x in a.contains { benzer(x, $0) } }.count)
+        return Double(tutan) / Double(max(a.count, b.count))
     }
 
     /// İki öbek listesi aynı ekran mı: sayıları aynı ve her öbeğin benzeri öbür listede var (sıra önemsiz).
@@ -164,6 +181,9 @@ final class Alan2Ceviri: ObservableObject {
         guard t.filter(\.isLetter).count >= 2 else { return nil }
         // Kısa kırıntı ("1a", "m9g", "185", "eN", "meg"): yalnız "Cal", "Ara" gibi büyük harfle başlayan düz kelime kalır.
         if t.count <= 4, t.range(of: #"^[A-Z][a-z]+[!?.]?$"#, options: .regularExpression) == nil { return nil }
+        // Sayaç kırıntısı: her parçası en çok 3 karakter ve en az biri rakamlı ("O1K D7", "443 5", "1K 7").
+        let parca = t.split(separator: " ")
+        if parca.count <= 4, parca.allSatisfy({ $0.count <= 3 }), parca.contains(where: { $0.contains(where: \.isNumber) }) { return nil }
         if t.range(of: #"^\d{1,2}:\d{2}\s*(am|pm|AM|PM)?$"#, options: .regularExpression) != nil { return nil }
         return t
     }
